@@ -1,0 +1,146 @@
+{
+   "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+   "name": "Ninja",
+   "patterns": [
+      { "include": "#comments" },
+      { "include": "#rules" },
+      { "include": "#build" },
+      { "include": "#keywords" },
+      { "include": "#variables" },
+      { "include": "#strings" }
+   ],
+   "repository": {
+      "comments": {
+         "patterns": [{
+            "name": "comment.line.number-sign.ninja",
+            "match": "#.*$"
+         }]
+      },
+      "keywords": {
+         "patterns": [{
+            "name": "keyword.control.ninja",
+            "match": "^\\s*(rule|build|default|pool|include|subninja)\\b"
+         }]
+      },
+      "rules": {
+         "patterns": [{
+            "name": "meta.rule.ninja",
+            "begin": "^\\s*(rule)\\s+(\\w+)",
+            "beginCaptures": {
+               "1": { "name": "keyword.control.ninja" },
+               "2": { "name": "entity.name.function.ninja" }
+            },
+            "end": "^(?!\\s)",
+            "patterns": [
+               { "include": "#rule-variables" },
+               { "include": "#variable-assignment" },
+               { "include": "#comments" }
+            ]
+         }]
+      },
+      "rule-variables": {
+         "patterns": [{
+            "name": "meta.rule-variable.ninja",
+            "match": "^\\s+(command|description|depfile|deps|msvc_deps_prefix|generator|restat|rspfile|rspfile_content)\\s*=",
+            "captures": {
+               "1": { "name": "variable.language.ninja" }
+            }
+         }]
+      },
+      "build": {
+         "patterns": [{
+            "name": "meta.build.ninja",
+            "begin": "^\\s*(build)\\s+",
+            "beginCaptures": {
+               "1": { "name": "keyword.control.ninja" }
+            },
+            "end": "$",
+            "patterns": [
+               {
+                  "name": "keyword.operator.ninja",
+                  "match": ":|\\|\\||\\|"
+               },
+               {
+                  "name": "entity.name.function.ninja",
+                  "match": "(?<=:\\s*)\\w+"
+               },
+               { "include": "#variables" },
+               { "include": "#file-paths" },
+               { "include": "#strings" }
+            ]
+         }]
+      },
+      "variable-assignment": {
+         "patterns": [{
+            "name": "meta.variable-assignment.ninja",
+            "begin": "^\\s{2,}([A-Z_][A-Z0-9_]*)\\s*=\\s*",
+            "beginCaptures": {
+               "1": { "name": "variable.parameter.ninja" }
+            },
+            "end": "$",
+            "patterns": [
+               { "include": "#compiler-flags" },
+               { "include": "#variables" },
+               { "include": "#file-paths" },
+               { "include": "#strings" }
+            ]
+         }]
+      },
+      "compiler-flags": {
+         "patterns": [
+            {
+               "name": "support.function.compiler.ninja",
+               "match": "\\b(gcc|g\\+\\+|clang|clang\\+\\+|cl\\.exe|cl|cc|c\\+\\+|ar|ld|link\\.exe|link|nvcc|icc|icpc)\\b"
+            },
+            {
+               "name": "keyword.other.compiler-flag.ninja",
+               "match": "\\B(-|/)(D|I|W|O|std|M|E|c|o|external|utf-8|RTC|Ob|Od|Zi|DWIN32|D_WINDOWS|EHsc)\\b[^\\s]*"
+            },
+            {
+               "name": "constant.language.ninja",
+               "match": "\\b(DEBUG|RELEASE|NDEBUG|WIN32|_WINDOWS|FMT_SHARED)\\b"
+            }
+         ]
+      },
+      "file-paths": {
+         "patterns": [{
+            "name": "string.unquoted.path.ninja",
+            "match": "[A-Za-z]:[^\\s:=|]+"
+         }]
+      },
+      "variables": {
+         "patterns": [
+            {
+               "name": "variable.other.ninja",
+               "match": "\\$\\{[^}]+\\}"
+            },
+            {
+               "name": "variable.other.ninja",
+               "match": "\\$\\w+"
+            },
+            {
+               "name": "variable.parameter.ninja",
+               "match": "^\\s*(\\w+)\\s*=",
+               "captures": {
+                  "1": { "name": "variable.parameter.ninja" }
+               }
+            }
+         ]
+      },
+      "strings": {
+         "patterns": [{
+            "name": "string.quoted.double.ninja",
+            "begin": "\"",
+            "end": "\"",
+            "patterns": [
+               {
+                  "name": "constant.character.escape.ninja",
+                  "match": "\\\\."
+               },
+               { "include": "#variables" }
+            ]
+         }]
+      }
+   },
+   "scopeName": "source.ninja"
+}

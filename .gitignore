@@ -1,0 +1,7 @@
+node_modules
+*.vsix
+.env
+/out/
+
+stuff.txt
+package-lock.json
